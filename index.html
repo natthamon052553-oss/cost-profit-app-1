@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4eaff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Cost%20Calculator%22%2C%22short_name%22%3A%22Cost%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23fcf5ff%22%2C%22theme_color%22%3A%22%237a5cc7%22%7D">
+<title>คำนวณต้นทุนและกำไร</title>
+<meta name="claude:search" content="แอปคำนวณต้นทุนและกำไรสำหรับพ่อค้าแม่ค้า ธีมพาสเทลน่ารัก ใช้บนมือถือแนวตั้ง เก็บคลังวัตถุดิบและบรรจุภัณฑ์ คิดต้นทุนต่อชิ้น ตั้งราคาขาย คำนวณ GP เดลิเวอรี และจุดคุ้มทุน คล้ายเครื่องคิดเลขต้นทุนอาหาร (recipe costing, COGS)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fcf5ff;--card:#ffffff;--ink:#3d2f5c;--mut:#85779f;--line:#eadff7;--ac:#7a5cc7;--acf:#fff;--lav:#e8defa;--pink:#ffd9ea;--yel:#fff3bf;
+--g:#1f7a4a;--gb:#d8f5e5;--o:#8a5a00;--ob:#fff1b8;--r:#b3264f;--rb:#ffd9e4}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%}
+body{margin:0;background:#efe4fb;color:var(--ink);font:400 16px/1.55 "Mali","Noto Sans Thai",system-ui,sans-serif;overscroll-behavior:none}
+#phone{width:100%;max-width:430px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(180deg,#f4eaff 0,#fff0f7 200px,var(--bg) 400px);position:relative;overflow:hidden}
+#app{flex:1;min-height:0;overflow-y:auto;padding:6px 14px 16px;-webkit-overflow-scrolling:touch}
+@media (min-width:500px){body{display:grid;place-items:center}#phone{width:390px;height:min(844px,100dvh);border-radius:36px;border:8px solid #fff;box-shadow:0 20px 60px rgba(122,92,199,.28)}}
+.hero{flex:none;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 8px 4px}
+.hero .logo{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:16px;background:var(--yel);font-size:26px;box-shadow:0 4px 0 var(--pink)}
+.hero h1{font-size:19px;font-weight:700;margin:6px 0 0;color:var(--ac)}
+.hero p{margin:0;color:var(--mut);font-size:12px}
+h2{font-size:16px;font-weight:700;margin:18px 0 8px;color:var(--ac)}
+.tabs{flex:none;display:flex;gap:8px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:2px solid var(--line)}
+.tabs button{flex:1;padding:10px 2px;border:2px solid var(--lav);background:var(--card);color:var(--ink);border-radius:99px;font:700 14px "Mali","Noto Sans Thai",sans-serif}
+.tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac);box-shadow:0 3px 0 #bfaaf0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 4px 0 #f3eafc}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#fffbff;color:var(--ink);font:inherit;min-height:46px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #cdbaf5;outline-offset:1px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.btn{padding:11px 16px;border-radius:99px;border:2px solid var(--ac);background:var(--ac);color:var(--acf);font:700 15px "Mali","Noto Sans Thai",sans-serif;min-height:46px;box-shadow:0 3px 0 #bfaaf0}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #bfaaf0}
+.btn.ghost{background:#fff;color:var(--ac);box-shadow:none}
+.btn.bad{background:#fff;color:var(--r);border-color:#f3a9bf;box-shadow:none}
+.btn.full{width:100%;margin-top:12px}
+.sm{padding:6px 14px;min-height:38px;font-size:14px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.mut{color:var(--mut);font-size:14px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.item{display:grid;grid-template-columns:1fr 84px auto auto;gap:6px;align-items:center;margin-bottom:8px}
+.item .u{font-size:13px;color:var(--mut);min-width:28px}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;font-size:14px}
+.g{background:var(--gb);color:var(--g)}.o{background:var(--ob);color:var(--o)}.r{background:var(--rb);color:var(--r)}
+.big{font-size:32px;font-weight:700;line-height:1.25;color:var(--ac)}
+.ln{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:2px dotted var(--line)}
+.ln:last-child{border:0}
+.res.g{border-color:#9fe0bb;background:#f3fcf7}.res.o{border-color:#f2d878;background:#fffbea}.res.r{border-color:#f5aec4;background:#fff5f8}
+.res .big{color:var(--ink)}
+.empty{text-align:center;color:var(--mut);padding:26px 8px}
+#err{color:var(--r)}
+</style>
+</head>
+<body>
+<div id="phone">
+<div class="hero"><div class="logo">🧁</div><h1>คำนวณต้นทุนและกำไร</h1><p>ตั้งราคาขายให้ปัง กำไรชัวร์ ใจชื้น</p></div>
+<div id="app"></div>
+<div class="tabs"><button id="t-ing" onclick="go('ing')">🥕 วัตถุดิบ</button><button id="t-pkg" onclick="go('pkg')">📦 บรรจุภัณฑ์</button><button id="t-prod" onclick="go('prod')">🧁 สินค้า</button></div>
+</div>
+<script>
+const U={kg:['กิโลกรัม',1000,'ก.'],g:['กรัม',1,'ก.'],L:['ลิตร',1000,'มล.'],ml:['มล.',1,'มล.'],pc:['ชิ้น',1,'ชิ้น']};
+const K='costcalc-v1';
+let S={ings:[],prods:[],pkgs:[],kid:null,tab:'ing',eid:null,pid:null,del:null};
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d){S.ings=d.ings||[];S.prods=d.prods||[];S.pkgs=d.pkgs||[]}}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify({ings:S.ings,prods:S.prods,pkgs:S.pkgs}))}catch(e){}}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const f=n=>(isFinite(n)?n:0).toLocaleString('th-TH',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uc=i=>i.qty>0?i.price/(i.qty*U[i.unit][1]):0;
+const ing=id=>S.ings.find(x=>x.id===id);
+const prod=()=>S.prods.find(x=>x.id===S.pid);
+
+function calc(p){
+  let b=0;p.items.forEach(it=>{const g=ing(it.id);if(g)b+=uc(g)*(+it.qty||0)});
+  const y=+p.yield>0?+p.yield:1,m=b/y;
+  const pkc=(p.pk||[]).reduce((t,it)=>{const k=pkg(it.id);return t+(k&&k.qty>0?k.price/k.qty*(+it.qty||0):0)},0);
+  const oh=p.ohType==='pct'?m*(+p.oh||0)/100:(+p.oh||0);
+  const cost=m+pkc+(+p.pack||0)+oh;
+  const price=+p.price||0,gp=(+p.gp||0)/100,tm=(+p.tm||0)/100;
+  const profit=price-cost,margin=price>0?profit/price:0;
+  const netGp=price*(1-gp)-cost,marGp=price>0?netGp/price:0;
+  const sug=tm<1?cost/(1-tm):0,sugGp=1-tm-gp>0?cost/(1-tm-gp):0;
+  const fixed=+p.fixed||0;
+  return{b,y,m,pkc,oh,cost,price,profit,margin,netGp,marGp,sug,sugGp,gp,fixed,
+    be:profit>0?Math.ceil(fixed/profit):null,beGp:netGp>0?Math.ceil(fixed/netGp):null};
+}
+const cls=(m,price)=>price<=0?'':m>=.3?'g':m>=.15?'o':'r';
+const txt=(m,price)=>price<=0?'ยังไม่ได้ตั้งราคา':m<0?'ขาดทุน':m<.15?'กำไรน้อย':m<.3?'กำไรพอใช้':'กำไรดี';
+
+function toTop(){document.getElementById('app').scrollTop=0}
+function go(t){S.tab=t;S.pid=null;S.eid=null;S.kid=null;S.del=null;render()}
+
+function render(){
+  document.getElementById('t-ing').classList.toggle('on',S.tab==='ing');
+  document.getElementById('t-pkg').classList.toggle('on',S.tab==='pkg');
+  document.getElementById('t-prod').classList.toggle('on',S.tab==='prod');
+  const A=document.getElementById('app');A.innerHTML=S.tab==='ing'?ingView():S.tab==='pkg'?pkgView():S.pid?editView():listView();
+  if(S.pid)upd();
+}
+
+function ingView(){
+  const e=ing(S.eid)||{name:'',price:'',qty:'',unit:'kg'};
+  const opts=Object.keys(U).map(k=>`<option value="${k}" ${e.unit===k?'selected':''}>${U[k][0]}</option>`).join('');
+  let h=`<div class="card"><b>${S.eid?'✏️ แก้ไขวัตถุดิบ':'🥕 เพิ่มวัตถุดิบ'}</b>
+  <label>ชื่อ</label><input id="n" value="${esc(e.name)}" placeholder="เช่น แป้งสาลี">
+  <div class="row"><div><label>ราคาที่ซื้อ (บาท)</label><input id="p" type="number" inputmode="decimal" min="0" step="any" value="${e.price}"></div>
+  <div><label>ปริมาณที่ได้</label><input id="q" type="number" inputmode="decimal" min="0" step="any" value="${e.qty}"></div></div>
+  <label>หน่วย</label><select id="u">${opts}</select>
+  <div id="err" class="mut"></div>
+  <button class="btn full" onclick="saveIng()">${S.eid?'บันทึกการแก้ไข':'เพิ่มวัตถุดิบ'}</button>
+  ${S.eid?'<button class="btn ghost full" onclick="S.eid=null;render()">ยกเลิก</button>':''}</div>`;
+  if(!S.ings.length)h+='<div class="empty">🌱 ยังไม่มีวัตถุดิบ เริ่มจากเพิ่มตัวแรกด้านบนเลย</div>';
+  S.ings.forEach(i=>{
+    h+=`<div class="card"><div class="top"><div><b>${esc(i.name)}</b><div class="mut">ซื้อ ฿${f(i.price)} ต่อ ${f(i.qty)} ${U[i.unit][0]}</div></div>
+    <div style="text-align:right"><b>฿${f(uc(i))}</b><div class="mut">ต่อ 1 ${U[i.unit][2]}</div></div></div>
+    <div class="acts"><button class="btn ghost sm" onclick="S.eid='${i.id}';render();toTop()">แก้ไข</button>
+    <button class="btn bad sm" onclick="delIng('${i.id}')">${S.del===i.id?'ยืนยันลบ':'ลบ'}</button></div></div>`;
+  });
+  return h;
+}
+function saveIng(){
+  const n=v('n').trim(),p=+v('p'),q=+v('q'),u=v('u');
+  if(!n||!(p>=0)||!(q>0)){document.getElementById('err').textContent='กรอกชื่อ ราคา และปริมาณ (มากกว่า 0) ให้ครบนะ';return}
+  const g=ing(S.eid);
+  if(g)Object.assign(g,{name:n,price:p,qty:q,unit:u});else S.ings.push({id:uid(),name:n,price:p,qty:q,unit:u});
+  S.eid=null;save();render();
+}
+function delIng(id){
+  if(S.del!==id){S.del=id;render();return}
+  S.ings=S.ings.filter(x=>x.id!==id);
+  S.prods.forEach(p=>p.items=p.items.filter(it=>it.id!==id));
+  S.del=null;save();render();
+}
+const v=id=>document.getElementById(id).value;
+
+const pkg=id=>S.pkgs.find(x=>x.id===id);
+function pkgView(){
+  const e=pkg(S.kid)||{name:'',size:'',price:'',qty:'',unit:'ใบ'};
+  const opts=['ใบ','อัน','ชิ้น','ชุด'].map(k=>`<option ${e.unit===k?'selected':''}>${k}</option>`).join('');
+  let h=`<div class="card"><b>${S.kid?'✏️ แก้ไขบรรจุภัณฑ์':'🥤 เพิ่มบรรจุภัณฑ์'}</b>
+  <label>ชื่อ</label><input id="kn" value="${esc(e.name)}" placeholder="เช่น แก้วพลาสติก ฝา หลอด">
+  <label>ขนาด (ถ้ามี)</label><input id="ks" value="${esc(e.size)}" placeholder="เช่น 16 ออนซ์">
+  <div class="row"><div><label>ราคาที่ซื้อ (บาท)</label><input id="kp" type="number" inputmode="decimal" min="0" step="any" value="${e.price}"></div>
+  <div><label>ได้กี่ชิ้นต่อแพ็ก</label><input id="kq" type="number" inputmode="decimal" min="0" step="any" value="${e.qty}" placeholder="เช่น 50"></div></div>
+  <label>หน่วยนับ</label><select id="ku">${opts}</select>
+  <div id="err" class="mut"></div>
+  <button class="btn full" onclick="savePkg()">${S.kid?'บันทึกการแก้ไข':'เพิ่มบรรจุภัณฑ์'}</button>
+  ${S.kid?'<button class="btn ghost full" onclick="S.kid=null;render()">ยกเลิก</button>':''}</div>`;
+  if(!S.pkgs.length)h+='<div class="empty">🥤 ยังไม่มีบรรจุภัณฑ์ เพิ่มแก้ว ฝา หลอด ได้เลย</div>';
+  S.pkgs.forEach(k=>{
+    h+=`<div class="card"><div class="top"><div><b>${esc(k.name)}${k.size?' · '+esc(k.size):''}</b><div class="mut">ซื้อ ฿${f(k.price)} ได้ ${f(k.qty)} ${esc(k.unit)}</div></div>
+    <div style="text-align:right"><b>฿${f(k.qty>0?k.price/k.qty:0)}</b><div class="mut">ต่อ 1 ${esc(k.unit)}</div></div></div>
+    <div class="acts"><button class="btn ghost sm" onclick="S.kid='${k.id}';render();toTop()">แก้ไข</button>
+    <button class="btn bad sm" onclick="delPkg('${k.id}')">${S.del===k.id?'ยืนยันลบ':'ลบ'}</button></div></div>`;
+  });
+  return h;
+}
+function savePkg(){
+  const n=v('kn').trim(),z=v('ks').trim(),p=+v('kp'),q=+v('kq'),u=v('ku');
+  if(!n||!(p>=0)||!(q>0)){document.getElementById('err').textContent='กรอกชื่อ ราคา และจำนวนต่อแพ็ก (มากกว่า 0) ให้ครบนะ';return}
+  const g=pkg(S.kid);
+  if(g)Object.assign(g,{name:n,size:z,price:p,qty:q,unit:u});else S.pkgs.push({id:uid(),name:n,size:z,price:p,qty:q,unit:u});
+  S.kid=null;save();render();
+}
+function delPkg(id){
+  if(S.del!==id){S.del=id;render();return}
+  S.pkgs=S.pkgs.filter(x=>x.id!==id);
+  S.prods.forEach(p=>p.pk=(p.pk||[]).filter(it=>it.id!==id));
+  S.del=null;save();render();
+}
+function setK(i,k,val){const p=prod();p.pk[i][k]=val;save();if(k==='id')render();else upd()}
+function addK(){const p=prod();(p.pk=p.pk||[]).push({id:'',qty:1});save();render()}
+function rmK(i){prod().pk.splice(i,1);save();render()}
+
+function listView(){
+  let h='<button class="btn full" style="margin:0 0 12px" onclick="newProd()">🧁 เพิ่มสินค้า</button>';
+  if(!S.prods.length)h+='<div class="empty">🍰 ยังไม่มีสินค้า เลือกวัตถุดิบมาผสมเป็นสินค้าตัวแรกเลย</div>';
+  S.prods.forEach(p=>{
+    const c=calc(p),k=cls(c.margin,c.price);
+    h+=`<div class="card"><div class="top"><div><b>${esc(p.name||'สินค้าไม่มีชื่อ')}</b><div class="mut">ต้นทุน ฿${f(c.cost)} ต่อชิ้น${c.price?' · ขาย ฿'+f(c.price):''}</div></div>
+    ${k?`<span class="pill ${k}">${f(c.margin*100)}%</span>`:''}</div>
+    <div class="acts"><button class="btn ghost sm" onclick="S.pid='${p.id}';render();toTop()">เปิด</button>
+    <button class="btn bad sm" onclick="delProd('${p.id}')">${S.del===p.id?'ยืนยันลบ':'ลบ'}</button></div></div>`;
+  });
+  return h;
+}
+function newProd(){
+  const p={id:uid(),name:'',items:[],pk:[],yield:1,pack:'',oh:'',ohType:'fixed',price:'',tm:30,gp:32,fixed:''};
+  S.prods.push(p);S.pid=p.id;save();render();toTop();
+}
+function delProd(id){
+  if(S.del!==id){S.del=id;render();return}
+  S.prods=S.prods.filter(x=>x.id!==id);S.del=null;save();render();
+}
+function setP(k,val){const p=prod();p[k]=val;save();upd()}
+function setI(i,k,val){const p=prod();p.items[i][k]=val;save();if(k==='id')render();else upd()}
+function addI(){prod().items.push({id:'',qty:''});save();render()}
+function rmI(i){prod().items.splice(i,1);save();render()}
+
+function editView(){
+  const p=prod();
+  const rows=p.items.map((it,i)=>{
+    const g=ing(it.id);
+    const o=`<option value="">เลือกวัตถุดิบ</option>`+S.ings.map(x=>`<option value="${x.id}" ${x.id===it.id?'selected':''}>${esc(x.name)}</option>`).join('');
+    return `<div class="item"><select onchange="setI(${i},'id',this.value)" aria-label="วัตถุดิบ">${o}</select>
+    <input type="number" inputmode="decimal" min="0" step="any" value="${it.qty}" oninput="setI(${i},'qty',this.value)" aria-label="ปริมาณที่ใช้">
+    <span class="u">${g?U[g.unit][2]:''}</span><button class="btn bad sm" onclick="rmI(${i})" aria-label="เอาออก">ลบ</button></div>`;
+  }).join('');
+  const krows=(p.pk||[]).map((it,i)=>{
+    const k=pkg(it.id);
+    const o='<option value="">เลือกบรรจุภัณฑ์</option>'+S.pkgs.map(x=>`<option value="${x.id}" ${x.id===it.id?'selected':''}>${esc(x.name)}${x.size?' '+esc(x.size):''}</option>`).join('');
+    return `<div class="item"><select onchange="setK(${i},'id',this.value)" aria-label="บรรจุภัณฑ์">${o}</select>
+    <input type="number" inputmode="decimal" min="0" step="any" value="${it.qty}" oninput="setK(${i},'qty',this.value)" aria-label="จำนวนที่ใช้">
+    <span class="u">${k?esc(k.unit):''}</span><button class="btn bad sm" onclick="rmK(${i})" aria-label="เอาออก">ลบ</button></div>`;
+  }).join('');
+  const num=(k,l,ph='')=>`<div><label>${l}</label><input type="number" inputmode="decimal" min="0" step="any" value="${p[k]}" placeholder="${ph}" oninput="setP('${k}',this.value)"></div>`;
+  return `<button class="btn ghost sm" style="margin-bottom:10px" onclick="S.pid=null;render()">← กลับไปรายการสินค้า</button>
+  <div class="card"><label>ชื่อสินค้า</label><input value="${esc(p.name)}" placeholder="เช่น ชานมไข่มุก" oninput="setP('name',this.value)">
+  <h2>🥕 วัตถุดิบที่ใช้ทั้งหมด</h2><div class="mut" style="margin-bottom:8px">ใส่ปริมาณรวมที่ใช้ทำ 1 ล็อต แล้วบอกว่าได้กี่ชิ้น</div>${rows||'<div class="mut">ยังไม่ได้เลือกวัตถุดิบ</div>'}
+  ${S.ings.length?'<button class="btn ghost full" onclick="addI()">เพิ่มวัตถุดิบ</button>':'<div class="mut" style="margin-top:8px">ไปที่แท็บวัตถุดิบเพื่อเพิ่มก่อนนะ</div>'}
+  <div class="row" style="margin-top:6px">${num('yield','ล็อตนี้ได้กี่ชิ้น','เช่น 20')}</div>
+  <h2>🥤 บรรจุภัณฑ์ต่อ 1 ชิ้น</h2>${krows||'<div class="mut">ยังไม่ได้เลือกบรรจุภัณฑ์ เช่น แก้ว 1 ใบ ฝา 1 ใบ หลอด 1 อัน</div>'}
+  ${S.pkgs.length?'<button class="btn ghost full" onclick="addK()">เพิ่มบรรจุภัณฑ์</button>':'<div class="mut" style="margin-top:8px">ไปที่แท็บบรรจุภัณฑ์เพื่อเพิ่มก่อนนะ</div>'}
+  <h2>📦 ค่าอื่น ๆ ต่อชิ้น</h2>
+  <div class="row">${num('pack','อื่น ๆ เช่น สติกเกอร์ (บาท)')}${num('oh','ค่าน้ำ ไฟ แก๊ส')}</div>
+  <label>ค่าน้ำ ไฟ แก๊ส คิดเป็น</label><select onchange="setP('ohType',this.value)"><option value="fixed" ${p.ohType==='fixed'?'selected':''}>บาทต่อชิ้น</option><option value="pct" ${p.ohType==='pct'?'selected':''}>% ของต้นทุนวัตถุดิบ</option></select>
+  <h2>💰 ราคาและกำไร</h2>
+  <div class="row">${num('price','ราคาขาย (บาท)')}${num('tm','กำไรที่อยากได้ (%)')}</div>
+  <div class="row">${num('gp','ค่า GP เดลิเวอรี (%)')}${num('fixed','ค่าใช้จ่ายคงที่ (บาท)','เช่น ค่าเช่า')}</div></div>
+  <div id="res"></div>`;
+}
+
+function upd(){
+  const el=document.getElementById('res');if(!el)return;
+  const p=prod(),c=calc(p),k=cls(c.margin,c.price),kg=cls(c.marGp,c.price);
+  const L=(a,b)=>`<div class="ln"><span>${a}</span><b>${b}</b></div>`;
+  el.innerHTML=`<div class="card"><b>🧾 ต้นทุนต่อชิ้น</b><div class="big">฿${f(c.cost)}</div>
+  ${L(c.y>1?`วัตถุดิบ (฿${f(c.b)} ÷ ${f(c.y)} ชิ้น)`:'วัตถุดิบ','฿'+f(c.m))}${L('บรรจุภัณฑ์ (แก้ว ฝา หลอด)','฿'+f(c.pkc))}${L('ค่าอื่น ๆ','฿'+f(+p.pack||0))}${L('ค่าน้ำ ไฟ แก๊ส','฿'+f(c.oh))}</div>
+  <div class="card res ${k}"><b>🏪 ขายหน้าร้าน</b>
+  <div class="big">${c.price?(c.profit<0?'ขาดทุน ':'กำไร ')+'฿'+f(Math.abs(c.profit)):'—'}</div>
+  <span class="pill ${k}">${txt(c.margin,c.price)}${c.price?' · '+f(c.margin*100)+'%':''}</span>
+  <div style="margin-top:8px">${L('ราคาขายที่แนะนำ','฿'+f(c.sug))}${c.fixed?L('ขายให้ถึงจุดคุ้มทุน',c.be===null?'ยังไม่คุ้ม ขายเท่าไรก็ไม่คืนทุน':f(c.be)+' ชิ้น'):''}</div></div>
+  ${c.gp>0?`<div class="card res ${kg}"><b>🛵 ขายผ่านเดลิเวอรี (หัก GP ${f(c.gp*100)}%)</b>
+  <div class="big">${c.price?(c.netGp<0?'ขาดทุน ':'กำไร ')+'฿'+f(Math.abs(c.netGp)):'—'}</div>
+  <span class="pill ${kg}">${txt(c.marGp,c.price)}${c.price?' · '+f(c.marGp*100)+'%':''}</span>
+  <div style="margin-top:8px">${c.sugGp>0?L('ราคาในแอปที่แนะนำ','฿'+f(c.sugGp)):L('ราคาที่แนะนำ','GP และกำไรรวมกันเกิน 100%')}${c.fixed?L('จุดคุ้มทุน',c.beGp===null?'ยังไม่คุ้ม':f(c.beGp)+' ชิ้น'):''}</div></div>`:''}`;
+}
+load();render();
+</script>
+</body>
+</html>
